@@ -144,7 +144,7 @@ $('names').addEventListener('change', async (e) => {
     if (state.names.length > 5) peek.append(Object.assign(document.createElement('li'), { textContent: `…and ${state.names.length - 5} more` }));
     $('names-status').textContent = `${e.target.files[0].name}: ${state.names.length} names`;
     $('names-status').parentElement.classList.add('done');
-    say(state.names.length ? '' : 'No names found in that file.', state.names.length === 0);
+    say(state.names.length ? '' : 'No names found in that file', state.names.length === 0);
     refreshButton();
     schedulePreview();
   } catch {
@@ -187,7 +187,7 @@ $('form').addEventListener('submit', async (e) => {
     const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'certificates.zip' });
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-    say(`Done: ${pages.length} certificates in certificates.zip, plus ALL.pdf for printing.`);
+    say(`Done: ${pages.length} certificates in certificates.zip, plus ALL.pdf for printing`);
   } catch (err) {
     say(err.message, true);
   } finally {
