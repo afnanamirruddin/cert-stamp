@@ -45,9 +45,10 @@ async function readFile(input) {
 function refreshButton() {
   const ready = state.template && state.names.length > 0;
   $('generate').disabled = !ready;
+  const missing = [!state.template && 'the certificate (step 1)', !state.names.length && 'the list of names (step 2)'].filter(Boolean);
   $('generate-help').textContent = ready
     ? `${state.names.length} certificates will be made.`
-    : 'Choose a template and a list of names first.';
+    : `Still needed: ${missing.join(' and ')}.`;
 }
 
 // --- preview -------------------------------------------------------------
@@ -83,8 +84,8 @@ async function renderPreview() {
     canvas.getContext('2d').drawImage(scratch, 0, 0);
     canvas.hidden = false;
     $('preview-hint').textContent = state.names.length
-      ? `Showing the widest name, “${longest}”. Click or drag to place the name.`
-      : 'Showing a sample name. Click or drag to place the name.';
+      ? `Click on the certificate where the name should go. It shows the longest name, “${longest}”, so you can check it fits.`
+      : 'Click on the certificate where the name should go. This is a sample name.';
     if ($('message').classList.contains('error')) say('');
     if (state.bgScale !== scale) await renderBackground(scale);
   } catch (e) {
@@ -193,13 +194,20 @@ $('canvas').addEventListener('keydown', (e) => {
 
 // --- inputs --------------------------------------------------------------
 
+// People often mix up the two files, so name the right step for each kind.
+const NOT_PDF = "That isn't a PDF. Step 1 needs the certificate PDF. The Excel list of names goes in step 2.";
+const NOT_SHEET = "That isn't an Excel file. Step 2 needs the list of names (.xlsx). The certificate PDF goes in step 1.";
+const isPdf = (bytes) => String.fromCharCode(...bytes.slice(0, 5)) === '%PDF-';
+
 $('template').addEventListener('change', async (e) => {
   if (!e.target.files.length) return;
   try {
     const bytes = await readFile(e.target);
+    if (!isPdf(bytes)) throw new Error(NOT_PDF);
     const { width, height } = await templateSize(bytes);
     Object.assign(state, { template: bytes, pageW: width, pageH: height, x: width / 2, y: height / 2, bgScale: 0 });
     $('template-status').textContent = e.target.files[0].name;
+    $('template-title').textContent = '✓ Certificate chosen. Click here to change it.';
     $('template-status').parentElement.classList.add('done');
     say('');
     refreshButton();
@@ -211,19 +219,25 @@ $('template').addEventListener('change', async (e) => {
 
 $('names').addEventListener('change', async (e) => {
   if (!e.target.files.length) return;
+  const bytes = await readFile(e.target);
+  if (!/\.(xlsx|xls|csv)$/i.test(e.target.files[0].name)) {
+    say(isPdf(bytes) ? NOT_SHEET : "That isn't an Excel file. Step 2 needs the list of names (.xlsx or .csv).", true);
+    return;
+  }
   try {
-    const bytes = await readFile(e.target);
     state.names = readNames(readSheetRows(bytes, e.target.files[0].name));
     const peek = $('name-peek');
     peek.replaceChildren(...state.names.slice(0, 5).map((n) => Object.assign(document.createElement('li'), { textContent: n })));
     if (state.names.length > 5) peek.append(Object.assign(document.createElement('li'), { textContent: `…and ${state.names.length - 5} more` }));
-    $('names-status').textContent = `${e.target.files[0].name}: ${state.names.length} names`;
+    $('peek-title').hidden = state.names.length === 0;
+    $('names-status').textContent = `${e.target.files[0].name}: ${state.names.length} names found. Empty rows, rows hidden in Excel and cells with errors like #N/A are left out.`;
     $('names-status').parentElement.classList.add('done');
-    say(state.names.length ? '' : 'No names found in that file', state.names.length === 0);
+    $('names-title').textContent = '✓ List chosen. Click here to change it.';
+    say(state.names.length ? '' : 'No names found in that file. Check the names are in the first sheet, under a column called Nama or Name.', state.names.length === 0);
     refreshButton();
     schedulePreview();
   } catch {
-    say("That file can't be read. Save it as .xlsx or .csv and try again.", true);
+    say("That file can't be opened. Open it in Excel, choose Save As, pick Excel Workbook (.xlsx), and choose the new file here.", true);
   }
 });
 
@@ -250,6 +264,30 @@ $('font-file').addEventListener('change', async (e) => {
 
 for (const id of ['font', 'size', 'color', 'width']) $(id).addEventListener('input', previewSoon);
 $('width').addEventListener('input', () => { $('width-out').textContent = `${$('width').value}%`; });
+// An empty or silly size goes back to something sensible, so the box always shows what is used.
+$('size').addEventListener('change', () => {
+  const n = Number($('size').value);
+  $('size').value = n ? Math.min(200, Math.max(8, Math.round(n))) : 36;
+  previewSoon();
+});
+
+// A file dropped anywhere on the page goes to the step it belongs to, instead of the
+// browser leaving the page to open it.
+function dropFile(file) {
+  const id = /\.pdf$/i.test(file.name) ? 'template' : /\.(xlsx|xls|csv)$/i.test(file.name) ? 'names' : /\.(ttf|otf)$/i.test(file.name) ? 'font-file' : null;
+  if (!id) return say(`“${file.name}” isn't a PDF or an Excel file, so it wasn't used.`, true);
+  const list = new DataTransfer();
+  list.items.add(file);
+  $(id).files = list.files;
+  $(id).dispatchEvent(new Event('change'));
+}
+window.addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('dragover'); });
+window.addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('dragover'); });
+window.addEventListener('drop', (e) => {
+  e.preventDefault();
+  document.body.classList.remove('dragover');
+  if ($('progress').hidden) [...e.dataTransfer.files].forEach(dropFile); // not while certificates are being made
+});
 
 // --- generate ------------------------------------------------------------
 
@@ -261,29 +299,43 @@ $('form').addEventListener('submit', async (e) => {
   const controls = [...$('form').querySelectorAll('input, select, button')];
   controls.forEach((c) => { c.disabled = true; });
   bar.hidden = false;
-  say(`Making 0 of ${names.length}…`);
+  $('done').hidden = true;
+  const making = (done) => say(`Making certificate ${done} of ${names.length}… Please keep this page open.`);
+  making(0);
+  window.addEventListener('beforeunload', stayOpen);
   try {
     const { pages, all } = await stampCertificates(template, names, options(), (done, total) => {
       bar.value = done / total;
-      if (done % 10 === 0 || done === total) say(`Making ${done} of ${total}…`);
+      making(done);
     });
     const zip = new window.JSZip();
     // Per-person files go in a folder so a person named "ALL" can't replace ALL.pdf.
     safeFileNames(names).forEach((file, i) => zip.file(`certificates/${file}`, pages[i]));
     zip.file('ALL.pdf', all);
     const blob = await zip.generateAsync({ type: 'blob' });
-    const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'certificates.zip' });
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-    say(`Done: ${pages.length} certificates in certificates.zip, plus ALL.pdf for printing`);
+    // Keep both files on offer until the next run, for the "download again" links.
+    for (const [id, data, type] of [['download-zip', blob], ['download-all', all, 'application/pdf']]) {
+      if ($(id).href) URL.revokeObjectURL($(id).href);
+      $(id).href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type }));
+    }
+    $('download-zip').click();
+    say(`${pages.length} certificates are ready.`);
+    $('done').hidden = false;
   } catch (err) {
     say(err.message, true);
   } finally {
+    window.removeEventListener('beforeunload', stayOpen);
     bar.hidden = true;
     controls.forEach((c) => { c.disabled = false; });
     $('font').querySelector('option[value="custom"]').disabled = !state.fontBytes;
     refreshButton();
   }
 });
+
+// While certificates are being made, ask before the page is closed or reloaded.
+function stayOpen(e) {
+  e.preventDefault();
+  e.returnValue = '';
+}
 
 window.addEventListener('resize', schedulePreview);

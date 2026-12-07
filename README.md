@@ -31,6 +31,10 @@ cert-stamp does the copying and typing for you.
    - `certificates/<Full Name>.pdf` for each person, and
    - `ALL.pdf`, every certificate in one file, to print in one go.
 
+   When it's done, the page explains how to open the zip and offers `ALL.pdf`
+   on its own, which is handy on a phone. You can also drop files anywhere on
+   the page, and a file in the wrong step gets a message saying where it goes.
+
 Two people with the same name both get a file (`Ali bin Abu.pdf`,
 `ALI BIN ABU (2).pdf`). Characters Windows does not allow in file names, like
 the `/` in `A/L`, are left out of the file name but kept on the certificate.

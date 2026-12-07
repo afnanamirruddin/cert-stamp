@@ -29,7 +29,7 @@ async function loadTemplate(bytes) {
   try {
     return await window.PDFLib.PDFDocument.load(bytes);
   } catch {
-    throw new Error("This PDF can't be opened (it may be password-protected).");
+    throw new Error("This PDF can't be opened. Ask for the certificate again as a normal PDF, not locked with a password.");
   }
 }
 
@@ -94,7 +94,7 @@ export function checkFontFile(bytes) {
   } catch {
     font = null;
   }
-  if (!font?.hasGlyphForCodePoint) throw new Error("That file isn't a font this page can use. Choose a .ttf or .otf file.");
+  if (!font?.hasGlyphForCodePoint) throw new Error("That file isn't a letter style this page can use. It needs a .ttf or .otf file. This part is optional, so you can skip it.");
   return font;
 }
 
@@ -114,7 +114,7 @@ function checkDrawable(names, font) {
     : ((f) => (ch) => f.hasGlyphForCodePoint(ch.codePointAt(0)))(checkFontFile(font));
   const bad = names.find((n) => ![...n].every(fits));
   if (bad !== undefined) {
-    throw new Error(`Can't draw the name "${bad}" with this font. Upload a .ttf font that has these letters.`);
+    throw new Error(`The name "${bad}" has a letter this letter style can't show. Try another letter style in step 3. If none work, ask someone for a letter style file (.ttf) that has it.`);
   }
 }
 

@@ -97,7 +97,7 @@ export const cases = [
     } catch (e) {
       message = e.message;
     }
-    eq(message, "That file isn't a font this page can use. Choose a .ttf or .otf file.");
+    eq(message, "That file isn't a letter style this page can use. It needs a .ttf or .otf file. This part is optional, so you can skip it.");
   } },
   { name: 'widestName measures printed width, not letter count', async fn() {
     eq(await widestName(['iiiiiiiiii', 'WWWWWW'], 'HelveticaBold'), 'WWWWWW');
@@ -137,6 +137,6 @@ export const cases = [
     } catch (e) {
       message = e.message;
     }
-    eq(message, "This PDF can't be opened (it may be password-protected).");
+    eq(message, "This PDF can't be opened. Ask for the certificate again as a normal PDF, not locked with a password.");
   } },
 ];

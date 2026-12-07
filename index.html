@@ -10,49 +10,54 @@
 <body>
 <header class="masthead">
   <h1>cert-stamp</h1>
-  <p>One certificate template, one list of names, one zip with a PDF for every person.
-     Everything happens in this browser tab. Nothing is uploaded.</p>
+  <p>Choose your empty certificate and your list of names. You get a certificate for
+     every person, ready to print or send. Your files stay on this computer.</p>
 </header>
 
 <main class="layout">
   <form class="steps" id="form" novalidate>
     <section class="step">
-      <h2><span class="num">1</span> Certificate template</h2>
+      <h2><span class="num">1</span> The empty certificate</h2>
       <label class="drop" for="template">
-        <span class="drop-title">Choose the template PDF</span>
-        <span class="drop-hint" id="template-status">Export it from Canva as PDF. Only the first page is used.</span>
+        <span class="drop-title" id="template-title">Choose the certificate PDF</span>
+        <span class="drop-hint" id="template-status">The certificate with no name on it yet, saved as a PDF (for example from Canva). Look in your Downloads folder.</span>
       </label>
       <input type="file" id="template" accept="application/pdf,.pdf" class="visually-hidden">
     </section>
 
     <section class="step">
-      <h2><span class="num">2</span> List of names</h2>
+      <h2><span class="num">2</span> The list of names</h2>
       <label class="drop" for="names">
-        <span class="drop-title">Choose the Excel or CSV file</span>
-        <span class="drop-hint" id="names-status">Names are read from the column headed “Name”, “Nama” or “Full Name”, or else the first column.</span>
+        <span class="drop-title" id="names-title">Choose the Excel file with the names</span>
+        <span class="drop-hint" id="names-status">We use the column called Nama, Nama Penuh or Name. Only the names are printed; other columns, like IC numbers, are not used.</span>
       </label>
       <input type="file" id="names" accept=".xlsx,.xls,.csv" class="visually-hidden">
-      <ol class="name-peek" id="name-peek" aria-label="First names in the list"></ol>
+      <p class="peek-title" id="peek-title" hidden>Check these are the right names:</p>
+      <ol class="name-peek" id="name-peek" aria-labelledby="peek-title"></ol>
     </section>
 
     <section class="step">
       <h2><span class="num">3</span> How the name looks</h2>
+      <p class="help step-note">You can leave these as they are.</p>
       <div class="field">
-        <label for="font">Font</label>
+        <label for="font">Letter style</label>
         <select id="font">
-          <option value="TimesRomanBold">Times Bold</option>
-          <option value="TimesRomanBoldItalic">Times Bold Italic</option>
-          <option value="HelveticaBold">Helvetica Bold</option>
-          <option value="custom" disabled>Your font (upload below)</option>
+          <option value="TimesRomanBold">Times (bold)</option>
+          <option value="TimesRomanBoldItalic">Times (bold, slanted)</option>
+          <option value="HelveticaBold">Plain (bold)</option>
+          <option value="custom" disabled>Your own letter style (add one below)</option>
         </select>
       </div>
-      <div class="field">
-        <label for="font-file">Use your own font (.ttf or .otf)</label>
-        <input type="file" id="font-file" accept=".ttf,.otf">
-      </div>
+      <details class="more">
+        <summary>Use your own letter style (optional)</summary>
+        <div class="field">
+          <label for="font-file">Letter style file (its name ends in .ttf or .otf)</label>
+          <input type="file" id="font-file" accept=".ttf,.otf">
+        </div>
+      </details>
       <div class="field-row">
         <div class="field">
-          <label for="size">Size (pt)</label>
+          <label for="size">Name size (bigger number, bigger name)</label>
           <input type="number" id="size" min="8" max="200" step="1" value="36">
         </div>
         <div class="field">
@@ -61,24 +66,37 @@
         </div>
       </div>
       <div class="field">
-        <label for="width">Longest a name may be: <output id="width-out" for="width">70%</output> of the page width</label>
+        <label for="width">How wide a long name may go: <output id="width-out" for="width">70%</output> of the page</label>
         <input type="range" id="width" min="20" max="95" step="1" value="70">
-        <p class="help">Longer names shrink to fit.</p>
+        <p class="help">Long names get smaller by themselves to fit.</p>
       </div>
     </section>
 
     <section class="step">
       <button type="submit" id="generate" class="primary" disabled>Make the certificates</button>
-      <p class="help" id="generate-help">Choose a template and a list of names first.</p>
+      <p class="help" id="generate-help">First choose the certificate (step 1) and the names (step 2).</p>
       <progress id="progress" max="1" value="0" aria-label="Making certificates" hidden></progress>
     </section>
 
     <p id="message" class="message" role="status" aria-live="polite"></p>
+    <div class="done" id="done" hidden>
+      <p><strong>Done.</strong> A file called <strong>certificates.zip</strong> is in your
+         Downloads folder. Inside it are:</p>
+      <ul>
+        <li><strong>ALL.pdf</strong>: every certificate in one file. Open it and print once.</li>
+        <li>A folder called <strong>certificates</strong>: one PDF per person, named after them, to send.</li>
+      </ul>
+      <p>To find it, open your Downloads folder (on a computer, press Ctrl+J). On a computer,
+         right-click certificates.zip, choose <em>Extract All</em>, then open ALL.pdf.
+         On a phone, open it in the Files app. If nothing downloaded, use a link below.</p>
+      <p><a id="download-all" download="ALL.pdf">Download only ALL.pdf (for printing)</a>
+         · <a id="download-zip" download="certificates.zip">Download certificates.zip again</a></p>
+    </div>
   </form>
 
   <section class="preview" aria-labelledby="preview-title">
     <h2 id="preview-title" class="visually-hidden">Preview</h2>
-    <p class="preview-hint" id="preview-hint">The preview shows up here once you choose a template.</p>
+    <p class="preview-hint" id="preview-hint">Your certificate shows up here after step 1.</p>
     <canvas id="canvas" tabindex="0" hidden
             aria-label="Certificate preview. Click or drag, or use the arrow keys, to move the name."></canvas>
     <p id="place" class="visually-hidden" aria-live="polite"></p>
