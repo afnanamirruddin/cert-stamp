@@ -23,6 +23,9 @@ cert-stamp does the copying and typing for you.
    `Nama` (or `Full Name`, `Nama Penuh` and the like, even under a title row) is
    used; with no such header, the first column. Blank rows, error cells like
    `#N/A` and rows hidden by a filter are skipped.
+   No Excel file? Choose **I'll type or paste the names** and type one name per
+   line, or paste cells copied from Excel, Google Sheets or a message. Pasted
+   columns work the same way: with a `Nama` header, only that column is used.
 3. **Place the name:** click or drag on the preview where the name should sit
    (or use the arrow keys). Pick a font, size and colour. The preview always shows
    the widest name, so you can see it fits; longer names shrink to fit the width

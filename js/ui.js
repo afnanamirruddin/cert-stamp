@@ -1,6 +1,6 @@
 // Wires the page: read the files, show a live preview, place the name, build the zip.
 import * as pdfjsLib from '../vendor/pdf.min.mjs';
-import { readNames, safeFileNames, canvasToPdf, fitSize, textOrigin } from './certs.js';
+import { readNames, pastedRows, safeFileNames, canvasToPdf, fitSize, textOrigin } from './certs.js';
 import { stampCertificates, templateSize, checkFontFile, widestName } from './stamp.js';
 import { readSheetRows } from './sheet.js';
 
@@ -13,7 +13,8 @@ const state = {
   template: null, // Uint8Array
   pageW: 0,
   pageH: 0,
-  names: [],
+  names: [], // the names in use: from the file or the text box, whichever is chosen
+  fileNames: [],
   fontBytes: null, // uploaded font
   x: 0,
   y: 0,
@@ -226,22 +227,45 @@ $('names').addEventListener('change', async (e) => {
     say(isPdf(bytes) ? NOT_SHEET : "That isn't an Excel file. Step 2 needs the list of names (.xlsx or .csv).", true);
     return;
   }
+  const wasTyped = $('source-typed').checked;
+  $('source-file').checked = true; // a file dropped on the page while typing switches to the file
   try {
-    state.names = readNames(readSheetRows(bytes, e.target.files[0].name));
-    const peek = $('name-peek');
-    peek.replaceChildren(...state.names.slice(0, 5).map((n) => Object.assign(document.createElement('li'), { textContent: n })));
-    if (state.names.length > 5) peek.append(Object.assign(document.createElement('li'), { className: 'more-names', textContent: `…and ${state.names.length - 5} more` }));
-    $('peek-title').hidden = state.names.length === 0;
-    $('names-status').textContent = `${e.target.files[0].name}: ${state.names.length} names found. Empty rows, rows hidden in Excel and cells with errors like #N/A are left out.`;
-    $('names-status').parentElement.classList.add('done');
+    state.fileNames = readNames(readSheetRows(bytes, e.target.files[0].name));
+    $('names-status').textContent = `${e.target.files[0].name}: ${state.fileNames.length} names found. Empty rows, rows hidden in Excel and cells with errors like #N/A are left out.`;
+    $('names-status').parentElement.classList.toggle('done', state.fileNames.length > 0);
     $('names-title').textContent = 'List chosen. Click here to change it.';
-    say(state.names.length ? '' : 'No names found in that file. Check the names are in the first sheet, under a column called Nama or Name.', state.names.length === 0);
-    refreshButton();
-    schedulePreview();
+    useNames();
+    if (!state.fileNames.length) say('No names found in that file. Check the names are in the first sheet, under a column called Nama or Name.', true);
+    else say(wasTyped ? "Now using the names from the Excel file. The names you typed are kept under “I'll type or paste the names”." : '');
   } catch {
+    useNames();
     say("That file can't be opened. Open it in Excel, choose Save As, pick Excel Workbook (.xlsx), and choose the new file here.", true);
   }
 });
+
+// Only the chosen source is shown and used; the other keeps its names for if you switch back.
+function useNames() {
+  const typed = $('source-typed').checked;
+  $('from-file').hidden = typed;
+  $('from-typed').hidden = !typed;
+  state.names = typed ? readNames(pastedRows($('names-text').value)) : state.fileNames;
+  if (typed) {
+    $('names-text').classList.toggle('done', state.names.length > 0);
+    $('typed-status').textContent = state.names.length
+      ? `${state.names.length} ${state.names.length === 1 ? 'name' : 'names'} found.`
+      : 'Type a name and press Enter for the next one. Or copy the names from Excel, Google Sheets or a message and paste them here. Only the names are printed; other columns, like IC numbers, are not used.';
+  }
+  const peek = $('name-peek');
+  peek.replaceChildren(...state.names.slice(0, 5).map((n) => Object.assign(document.createElement('li'), { textContent: n })));
+  if (state.names.length > 5) peek.append(Object.assign(document.createElement('li'), { className: 'more-names', textContent: `…and ${state.names.length - 5} more` }));
+  $('peek-title').hidden = state.names.length === 0;
+  refreshButton();
+  schedulePreview();
+}
+for (const id of ['source-file', 'source-typed']) $(id).addEventListener('change', () => { say(''); useNames(); });
+// Jump into the box on a click only: arrow keys also fire change, and must stay in the choice.
+$('source-typed').closest('label').addEventListener('click', (e) => { if (e.detail) setTimeout(() => $('names-text').focus()); });
+$('names-text').addEventListener('input', useNames);
 
 $('font-file').addEventListener('change', async (e) => {
   if (!e.target.files.length) return;
@@ -298,7 +322,7 @@ $('form').addEventListener('submit', async (e) => {
   const bar = $('progress');
   // Snapshot the inputs and lock them, so picking a new list mid-way can't mix up names and pages.
   const { template, names } = state;
-  const controls = [...$('form').querySelectorAll('input, select, button')];
+  const controls = [...$('form').querySelectorAll('input, select, button, textarea')];
   controls.forEach((c) => { c.disabled = true; });
   bar.hidden = false;
   $('done').hidden = true;

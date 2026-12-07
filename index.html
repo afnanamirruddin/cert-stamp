@@ -35,11 +35,23 @@
 
     <section class="step">
       <h2><span class="num">2</span> The list of names</h2>
-      <label class="drop" for="names">
-        <span class="drop-title" id="names-title">Choose the Excel file with the names</span>
-        <span class="drop-hint" id="names-status">We use the column called Nama, Nama Penuh or Name. Only the names are printed; other columns, like IC numbers, are not used.</span>
-      </label>
-      <input type="file" id="names" accept=".xlsx,.xls,.csv" class="visually-hidden">
+      <fieldset class="source">
+        <legend class="visually-hidden">Where are the names?</legend>
+        <label class="choice"><input type="radio" name="source" id="source-file" checked> I have an Excel file</label>
+        <label class="choice"><input type="radio" name="source" id="source-typed"> I'll type or paste the names</label>
+      </fieldset>
+      <div id="from-file">
+        <label class="drop" for="names">
+          <span class="drop-title" id="names-title">Choose the Excel file with the names</span>
+          <span class="drop-hint" id="names-status">We use the column called Nama, Nama Penuh or Name. Only the names are printed; other columns, like IC numbers, are not used.</span>
+        </label>
+        <input type="file" id="names" accept=".xlsx,.xls,.csv" class="visually-hidden">
+      </div>
+      <div id="from-typed" class="field" hidden>
+        <label for="names-text">The names, one on each line</label>
+        <textarea id="names-text" rows="8" spellcheck="false" autocorrect="off" autocapitalize="words" autocomplete="off" aria-describedby="typed-status"></textarea>
+        <p class="help" id="typed-status">Type a name and press Enter for the next one. Or copy the names from Excel, Google Sheets or a message and paste them here. Only the names are printed; other columns, like IC numbers, are not used.</p>
+      </div>
       <p class="peek-title" id="peek-title" hidden>Check these are the right names:</p>
       <ol class="name-peek" id="name-peek" aria-labelledby="peek-title"></ol>
     </section>
