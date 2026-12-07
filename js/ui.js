@@ -36,6 +36,8 @@ function options() {
 function say(text, isError = false) {
   $('message').textContent = text;
   $('message').classList.toggle('error', isError);
+  // On a phone the note sits far below the step that caused it, so bring it into view.
+  if (isError && text) $('message').scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
 
 async function readFile(input) {
@@ -207,7 +209,7 @@ $('template').addEventListener('change', async (e) => {
     const { width, height } = await templateSize(bytes);
     Object.assign(state, { template: bytes, pageW: width, pageH: height, x: width / 2, y: height / 2, bgScale: 0 });
     $('template-status').textContent = e.target.files[0].name;
-    $('template-title').textContent = '✓ Certificate chosen. Click here to change it.';
+    $('template-title').textContent = 'Certificate chosen. Click here to change it.';
     $('template-status').parentElement.classList.add('done');
     say('');
     refreshButton();
@@ -228,11 +230,11 @@ $('names').addEventListener('change', async (e) => {
     state.names = readNames(readSheetRows(bytes, e.target.files[0].name));
     const peek = $('name-peek');
     peek.replaceChildren(...state.names.slice(0, 5).map((n) => Object.assign(document.createElement('li'), { textContent: n })));
-    if (state.names.length > 5) peek.append(Object.assign(document.createElement('li'), { textContent: `…and ${state.names.length - 5} more` }));
+    if (state.names.length > 5) peek.append(Object.assign(document.createElement('li'), { className: 'more-names', textContent: `…and ${state.names.length - 5} more` }));
     $('peek-title').hidden = state.names.length === 0;
     $('names-status').textContent = `${e.target.files[0].name}: ${state.names.length} names found. Empty rows, rows hidden in Excel and cells with errors like #N/A are left out.`;
     $('names-status').parentElement.classList.add('done');
-    $('names-title').textContent = '✓ List chosen. Click here to change it.';
+    $('names-title').textContent = 'List chosen. Click here to change it.';
     say(state.names.length ? '' : 'No names found in that file. Check the names are in the first sheet, under a column called Nama or Name.', state.names.length === 0);
     refreshButton();
     schedulePreview();
@@ -321,6 +323,8 @@ $('form').addEventListener('submit', async (e) => {
     $('download-zip').click();
     say(`${pages.length} certificates are ready.`);
     $('done').hidden = false;
+    $('done').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    $('done').focus({ preventScroll: true });
   } catch (err) {
     say(err.message, true);
   } finally {

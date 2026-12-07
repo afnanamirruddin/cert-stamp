@@ -5,13 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>cert-stamp: a certificate for every name</title>
 <meta name="description" content="Put every name from a spreadsheet onto your certificate template. Runs in your browser; nothing is uploaded.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2300756f'/%3E%3Cpath d='M9 8h11l4 4v12H9z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M12.5 18.5l2.5 2.5 5-5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <header class="masthead">
-  <h1>cert-stamp</h1>
-  <p>Choose your empty certificate and your list of names. You get a certificate for
-     every person, ready to print or send. Your files stay on this computer.</p>
+  <div class="masthead-inner">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M9 8h11l4 4v12H9z"/><path d="M12.5 18.5l2.5 2.5 5-5"/></svg>
+      <h1>cert-stamp</h1>
+    </div>
+    <p class="lede">Choose your empty certificate and your list of names. You get a certificate for
+       every person, ready to print or send.</p>
+    <p class="private"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>Your files stay on this computer.</p>
+  </div>
 </header>
 
 <main class="layout">
@@ -72,25 +80,25 @@
       </div>
     </section>
 
-    <section class="step">
+    <section class="step go">
       <button type="submit" id="generate" class="primary" disabled>Make the certificates</button>
       <p class="help" id="generate-help">First choose the certificate (step 1) and the names (step 2).</p>
       <progress id="progress" max="1" value="0" aria-label="Making certificates" hidden></progress>
     </section>
 
     <p id="message" class="message" role="status" aria-live="polite"></p>
-    <div class="done" id="done" hidden>
+    <div class="done" id="done" tabindex="-1" hidden>
       <p><strong>Done.</strong> A file called <strong>certificates.zip</strong> is in your
          Downloads folder. Inside it are:</p>
       <ul>
         <li><strong>ALL.pdf</strong>: every certificate in one file. Open it and print once.</li>
         <li>A folder called <strong>certificates</strong>: one PDF per person, named after them, to send.</li>
       </ul>
+      <p class="links"><a id="download-all" class="button-link" download="ALL.pdf">Download only ALL.pdf (for printing)</a>
+         <a id="download-zip" class="button-link" download="certificates.zip">Download certificates.zip again</a></p>
       <p>To find it, open your Downloads folder (on a computer, press Ctrl+J). On a computer,
          right-click certificates.zip, choose <em>Extract All</em>, then open ALL.pdf.
-         On a phone, open it in the Files app. If nothing downloaded, use a link below.</p>
-      <p><a id="download-all" download="ALL.pdf">Download only ALL.pdf (for printing)</a>
-         · <a id="download-zip" download="certificates.zip">Download certificates.zip again</a></p>
+         On a phone, open it in the Files app. If nothing downloaded, use a link above.</p>
     </div>
   </form>
 
