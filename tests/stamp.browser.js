@@ -28,6 +28,36 @@ export const cases = [
     const { width, height } = (await PDFDocument.load(out.pages[0])).getPage(0).getSize();
     eq([width, height], [842, 595]);
   } },
+  { name: 'stamp turns a rotated template into an upright page of the size you see', async fn() {
+    const doc = await PDFDocument.create();
+    doc.addPage([595, 842]).setRotation(window.PDFLib.degrees(90));
+    const out = await stampCertificates(await doc.save(), ['Ali'], opts);
+    const page = (await PDFDocument.load(out.pages[0])).getPage(0);
+    eq([page.getWidth(), page.getHeight(), page.getRotation().angle], [842, 595, 0]);
+  } },
+  { name: 'stamp moves a template whose page box does not start at 0,0', async fn() {
+    const doc = await PDFDocument.create();
+    doc.addPage([842, 595]).setMediaBox(50, 50, 842, 595);
+    const out = await stampCertificates(await doc.save(), ['Ali'], opts);
+    const page = (await PDFDocument.load(out.pages[0])).getPage(0);
+    const box = page.getMediaBox();
+    eq([box.x, box.y, box.width, box.height], [0, 0, 842, 595]);
+  } },
+  { name: 'stamp shares the template between pages of ALL.pdf', async fn() {
+    // A noisy image does not compress, like a photo background.
+    const c = Object.assign(document.createElement('canvas'), { width: 400, height: 400 });
+    const ctx = c.getContext('2d');
+    const img = ctx.createImageData(400, 400);
+    for (let i = 0; i < img.data.length; i++) img.data[i] = (i * 2654435761) >>> 24;
+    ctx.putImageData(img, 0, 0);
+    const png = await (await fetch(c.toDataURL('image/png'))).arrayBuffer();
+    const doc = await PDFDocument.create();
+    const page = doc.addPage([842, 595]);
+    page.drawImage(await doc.embedPng(png), { x: 0, y: 0, width: 842, height: 595 });
+    const tpl = await doc.save();
+    const out = await stampCertificates(tpl, Array.from({ length: 10 }, (_, i) => `Person ${i}`), opts);
+    if (out.all.length > tpl.length * 1.5) throw new Error(`ALL.pdf is ${out.all.length} bytes for a ${tpl.length}-byte template`);
+  } },
   { name: 'stamp names the person a built-in font cannot draw', async fn() {
     let message = 'no error';
     try {

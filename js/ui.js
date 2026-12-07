@@ -1,7 +1,7 @@
 // Wires the page: read the files, show a live preview, place the name, build the zip.
 import * as pdfjsLib from '../vendor/pdf.min.mjs';
 import { readNames, safeFileNames, canvasToPdf, decodeCsv } from './certs.js';
-import { stampCertificates } from './stamp.js';
+import { stampCertificates, templateSize } from './stamp.js';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.mjs';
 
@@ -115,12 +115,9 @@ $('template').addEventListener('change', async (e) => {
   if (!e.target.files.length) return;
   try {
     const bytes = await readFile(e.target);
-    const doc = await window.PDFLib.PDFDocument.load(bytes).catch(() => {
-      throw new Error("This PDF can't be opened (it may be password-protected).");
-    });
-    const { width, height } = doc.getPage(0).getSize();
+    const { width, height } = await templateSize(bytes);
     Object.assign(state, { template: bytes, pageW: width, pageH: height, x: width / 2, y: height / 2 });
-    $('template-status').textContent = `${e.target.files[0].name} (${doc.getPageCount() > 1 ? 'first page used' : 'one page'})`;
+    $('template-status').textContent = e.target.files[0].name;
     $('template-status').parentElement.classList.add('done');
     say('');
     refreshButton();
@@ -169,19 +166,21 @@ $('width').addEventListener('input', () => { $('width-out').textContent = `${$('
 
 $('form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const button = $('generate');
   const bar = $('progress');
-  button.disabled = true;
+  // Snapshot the inputs and lock them, so picking a new list mid-way can't mix up names and pages.
+  const { template, names } = state;
+  const controls = [...$('form').querySelectorAll('input, select, button')];
+  controls.forEach((c) => { c.disabled = true; });
   bar.hidden = false;
-  say(`Making 0 of ${state.names.length}…`);
+  say(`Making 0 of ${names.length}…`);
   try {
-    const { pages, all } = await stampCertificates(state.template, state.names, options(), (done, total) => {
+    const { pages, all } = await stampCertificates(template, names, options(), (done, total) => {
       bar.value = done / total;
       if (done % 10 === 0 || done === total) say(`Making ${done} of ${total}…`);
     });
     const zip = new window.JSZip();
     // Per-person files go in a folder so a person named "ALL" can't replace ALL.pdf.
-    safeFileNames(state.names).forEach((file, i) => zip.file(`certificates/${file}`, pages[i]));
+    safeFileNames(names).forEach((file, i) => zip.file(`certificates/${file}`, pages[i]));
     zip.file('ALL.pdf', all);
     const blob = await zip.generateAsync({ type: 'blob' });
     const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'certificates.zip' });
@@ -192,6 +191,8 @@ $('form').addEventListener('submit', async (e) => {
     say(err.message, true);
   } finally {
     bar.hidden = true;
+    controls.forEach((c) => { c.disabled = false; });
+    $('font').querySelector('option[value="custom"]').disabled = !state.fontBytes;
     refreshButton();
   }
 });

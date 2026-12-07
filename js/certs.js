@@ -23,15 +23,23 @@ export function decodeCsv(bytes) {
   }
 }
 
-// One file name per name, same order. Repeats (ignoring case, like Windows does) get " (2)", " (3)".
+// One file name per name, same order. Repeats (ignoring case, like Windows does) get " (2)", " (3)",
+// and the number keeps going until the name is unused, so a real "Ali (2)" can't be overwritten.
+const RESERVED = /^(con|prn|aux|nul|com[0-9]|lpt[0-9])$/i; // Windows can't create these files
+
 export function safeFileNames(names) {
-  const seen = new Map();
+  const used = new Set();
+  const next = new Map();
   return names.map((n) => {
-    const base = n.replace(/[\\/:*?"<>|\x00-\x1f]/g, '').replace(/[. ]+$/, '').trim() || 'unnamed';
+    let base = n.replace(/[\\/:*?"<>|\x00-\x1f]/g, '').replace(/[. ]+$/, '').trim() || 'unnamed';
+    if (RESERVED.test(base)) base += '_';
     const key = base.toLowerCase();
-    const count = (seen.get(key) || 0) + 1;
-    seen.set(key, count);
-    return `${base}${count > 1 ? ` (${count})` : ''}.pdf`;
+    let k = next.get(key) || 1;
+    let file = k === 1 ? base : `${base} (${k})`;
+    while (used.has(file.toLowerCase())) file = `${base} (${++k})`;
+    next.set(key, k + 1);
+    used.add(file.toLowerCase());
+    return `${file}.pdf`;
   });
 }
 

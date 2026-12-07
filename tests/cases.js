@@ -34,10 +34,16 @@ export const cases = [
     eq(readNames([]), []);
   } },
   { name: 'safeFileNames removes characters Windows does not allow', fn() {
-    eq(safeFileNames(['Ali A/L Abu', 'Dr. Lim.', '???']), ['Ali AL Abu.pdf', 'Dr. Lim.pdf', 'unnamed.pdf']);
+    eq(safeFileNames(['Ali A/L Abu', 'Dr. Lim.', '???', 'C:\\Temp']), ['Ali AL Abu.pdf', 'Dr. Lim.pdf', 'unnamed.pdf', 'CTemp.pdf']);
   } },
   { name: 'safeFileNames numbers repeats, ignoring case', fn() {
     eq(safeFileNames(['Ali', 'ALI', 'ali', 'Siti']), ['Ali.pdf', 'ALI (2).pdf', 'ali (3).pdf', 'Siti.pdf']);
+  } },
+  { name: 'safeFileNames never repeats a file name, even against a real "Ali (2)"', fn() {
+    eq(safeFileNames(['Ali', 'Ali', 'Ali (2)']), ['Ali.pdf', 'Ali (2).pdf', 'Ali (2) (2).pdf']);
+  } },
+  { name: 'safeFileNames avoids Windows reserved names', fn() {
+    eq(safeFileNames(['CON', 'nul', 'Com1', 'Conan']), ['CON_.pdf', 'nul_.pdf', 'Com1_.pdf', 'Conan.pdf']);
   } },
   { name: 'fitSize shrinks to the max width, never below 8', fn() {
     eq(fitSize((s) => s * 10, 40, 300), 30);

@@ -8,44 +8,79 @@ const BUILT_IN = {
   HelveticaBold: 'Helvetica-Bold',
 };
 
+// The template page as seen on screen: its crop box, turned by its /Rotate.
+// Every certificate is a fresh upright page of this size starting at 0,0, so the
+// preview, a click and the drawn name all use the same coordinates.
+function templateView(page) {
+  const box = page.getCropBox();
+  const angle = ((page.getRotation().angle % 360) + 360) % 360;
+  const turned = angle === 90 || angle === 270;
+  return { box, angle, width: turned ? box.height : box.width, height: turned ? box.width : box.height };
+}
+
+// Width and height (PDF points) of the template as it is seen.
+export async function templateSize(templateBytes) {
+  const page = (await loadTemplate(templateBytes)).getPage(0);
+  const { width, height } = templateView(page);
+  return { width, height };
+}
+
+async function loadTemplate(bytes) {
+  try {
+    return await window.PDFLib.PDFDocument.load(bytes);
+  } catch {
+    throw new Error("This PDF can't be opened (it may be password-protected).");
+  }
+}
+
 // opts: { x, y (centre of the name, PDF points), size, maxWidth, color: [r,g,b] 0-1,
 //         font: one of BUILT_IN's keys, or the bytes of a .ttf/.otf }
 // onProgress(done, total), if given, is called after each name.
 // Returns { pages: one-page PDF bytes per name (same order), all: every page in one PDF }.
 export async function stampCertificates(templateBytes, names, opts, onProgress) {
-  const { PDFDocument, rgb } = window.PDFLib;
-  let template;
-  try {
-    template = await PDFDocument.load(templateBytes);
-  } catch {
-    throw new Error("This PDF can't be opened (it may be password-protected).");
-  }
+  const { PDFDocument, rgb, degrees } = window.PDFLib;
+  const templatePage = (await loadTemplate(templateBytes)).getPage(0);
   checkDrawable(names, opts.font);
 
+  const view = templateView(templatePage);
+  const { box } = view;
+  // Where the embedded (unrotated) page goes so that, turned clockwise by its angle, it fills the new page.
+  const place = {
+    0: { x: 0, y: 0 },
+    90: { x: 0, y: box.width },
+    180: { x: box.width, y: box.height },
+    270: { x: box.height, y: 0 },
+  }[view.angle];
   const color = rgb(...opts.color);
-  async function addCertificate(doc, font, name) {
-    const [page] = await doc.copyPages(template, [0]);
-    doc.addPage(page);
-    const size = fitSize((s) => font.widthOfTextAtSize(name, s), opts.size, opts.maxWidth);
-    const { x, y } = textOrigin(opts.x, opts.y, font.widthOfTextAtSize(name, size), size);
-    page.drawText(name, { x, y, size, font, color });
-  }
+
+  // One document with the template embedded once; every page in it reuses that copy.
   async function newDoc() {
     const doc = await PDFDocument.create();
     doc.registerFontkit(window.fontkit);
     const font = typeof opts.font === 'string'
       ? await doc.embedFont(BUILT_IN[opts.font])
       : await doc.embedFont(opts.font, { subset: true });
-    return { doc, font };
+    // A blank page (say, for pre-printed certificate card) has nothing to embed.
+    const background = templatePage.node.Contents() && await doc.embedPage(templatePage, {
+      left: box.x, bottom: box.y, right: box.x + box.width, top: box.y + box.height,
+    });
+    return { doc, font, background };
+  }
+  function addCertificate({ doc, font, background }, name) {
+    const page = doc.addPage([view.width, view.height]);
+    if (background) page.drawPage(background, { ...place, rotate: degrees(-view.angle) });
+    const size = fitSize((s) => font.widthOfTextAtSize(name, s), opts.size, opts.maxWidth);
+    const { x, y } = textOrigin(opts.x, opts.y, font.widthOfTextAtSize(name, size), size);
+    page.drawText(name, { x, y, size, font, color });
   }
 
   const pages = [];
   const all = await newDoc();
   for (const name of names) {
     const one = await newDoc();
-    await addCertificate(one.doc, one.font, name);
+    addCertificate(one, name);
     pages.push(await one.doc.save());
-    await addCertificate(all.doc, all.font, name);
+    addCertificate(all, name);
     onProgress?.(pages.length, names.length);
   }
   return { pages, all: await all.doc.save() };
