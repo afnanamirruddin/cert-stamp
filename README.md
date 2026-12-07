@@ -1,11 +1,11 @@
 # cert-stamp
 
-[![tests](https://github.com/afnanamirruddin/cert-stamp/actions/workflows/tests.yml/badge.svg)](https://github.com/afnanamirruddin/cert-stamp/actions/workflows/tests.yml)
+[![tests](https://github.com/byafnan/cert-stamp/actions/workflows/tests.yml/badge.svg)](https://github.com/byafnan/cert-stamp/actions/workflows/tests.yml)
 
 Put every name from a spreadsheet, or a list you type or paste, onto a certificate
 template, and get one PDF per person.
 
-**Use it:** https://afnanamirruddin.github.io/cert-stamp/
+**Use it:** https://byafnan.github.io/cert-stamp/
 
 ![cert-stamp with a sample certificate in the preview](docs/screenshot.jpg)
 
