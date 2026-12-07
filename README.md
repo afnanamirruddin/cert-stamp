@@ -44,6 +44,11 @@ cert-stamp does the copying and typing for you.
    on its own, which is handy on a phone. You can also drop files anywhere on
    the page, and a file in the wrong step gets a message saying where it goes.
 
+Picked the wrong file? **Remove this certificate** and **Remove these names**
+clear a step after asking you to confirm. When a batch is done, **Make another
+batch of certificates** clears everything (it asks first, so you can download
+the zip before it goes).
+
 Two people with the same name both get a file (`Ali bin Abu.pdf`,
 `ALI BIN ABU (2).pdf`). Characters Windows does not allow in file names, like
 the `/` in `A/L`, are left out of the file name but kept on the certificate.
@@ -74,7 +79,7 @@ build step. Try it with `samples/template.pdf` and `samples/names.csv`.
 | `js/certs.js` | Pure helpers: reading the name column, splitting typed or pasted text into rows, decoding CSV text, safe file names, shrinking to fit, click position to PDF points |
 | `js/sheet.js` | Reads the first sheet of an Excel or CSV file with SheetJS |
 | `js/stamp.js` | Draws each name on a copy of the template with pdf-lib |
-| `js/ui.js` | File inputs, the type-or-paste box, live preview with pdf.js, the zip with JSZip |
+| `js/ui.js` | File inputs, the type-or-paste box, the remove and start-over buttons, live preview with pdf.js, the zip with JSZip |
 | `vendor/` | pdf-lib 1.17.1, fontkit 1.1.1, pdf.js 4.10.38, SheetJS 0.20.3, JSZip 3.10.1, kept in the repo so the page never depends on a CDN |
 
 ## Tests

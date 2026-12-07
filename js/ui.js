@@ -212,6 +212,7 @@ $('template').addEventListener('change', async (e) => {
     $('template-status').textContent = e.target.files[0].name;
     $('template-title').textContent = 'Certificate chosen. Click here to change it.';
     $('template-status').parentElement.classList.add('done');
+    $('remove-template').hidden = false;
     say('');
     refreshButton();
     renderPreview();
@@ -259,6 +260,7 @@ function useNames() {
   peek.replaceChildren(...state.names.slice(0, 5).map((n) => Object.assign(document.createElement('li'), { textContent: n })));
   if (state.names.length > 5) peek.append(Object.assign(document.createElement('li'), { className: 'more-names', textContent: `…and ${state.names.length - 5} more` }));
   $('peek-title').hidden = state.names.length === 0;
+  $('remove-names').hidden = state.names.length === 0;
   refreshButton();
   schedulePreview();
 }
@@ -266,6 +268,49 @@ for (const id of ['source-file', 'source-typed']) $(id).addEventListener('change
 // Jump into the box on a click only: arrow keys also fire change, and must stay in the choice.
 $('source-typed').closest('label').addEventListener('click', (e) => { if (e.detail) setTimeout(() => $('names-text').focus()); });
 $('names-text').addEventListener('input', useNames);
+
+// --- remove and start over ------------------------------------------------
+
+// The words each step shows before anything is chosen, to put back on Remove.
+const blank = Object.fromEntries(['template-title', 'template-status', 'names-title', 'names-status'].map((id) => [id, $(id).textContent]));
+const putBack = (...ids) => ids.forEach((id) => { $(id).textContent = blank[id]; });
+
+$('remove-template').addEventListener('click', () => {
+  if (!confirm(`Remove the certificate “${$('template-status').textContent}”?\n\nYou will need to choose the certificate PDF again.`)) return;
+  Object.assign(state, { template: null, pageW: 0, pageH: 0, bg: null, bgScale: 0 });
+  previewRun++; // drop any preview still on its way
+  $('template').value = '';
+  putBack('template-title', 'template-status');
+  $('template-status').parentElement.classList.remove('done');
+  $('remove-template').hidden = true;
+  $('canvas').hidden = true;
+  $('preview-hint').textContent = 'Your certificate shows up here after step 1.';
+  say('Certificate removed. Choose the certificate PDF again in step 1.');
+  refreshButton();
+  $('template').focus();
+});
+
+$('remove-names').addEventListener('click', () => {
+  const typed = $('source-typed').checked;
+  const n = state.names.length;
+  if (!confirm(`Remove ${n === 1 ? 'the 1 name' : n === 2 ? 'both names' : `all ${n} names`}${typed ? ' you typed' : ' from the Excel file'}?\n\n${typed ? 'The names you typed will be gone.' : 'You will need to choose the Excel file again.'}`)) return;
+  if (typed) {
+    $('names-text').value = '';
+  } else {
+    state.fileNames = [];
+    $('names').value = '';
+    putBack('names-title', 'names-status');
+    $('names-status').parentElement.classList.remove('done');
+  }
+  useNames();
+  say('Names removed.');
+  (typed ? $('names-text') : $('names')).focus();
+});
+
+// A fresh page load clears every file, name and setting at once.
+$('start-over').addEventListener('click', () => {
+  if (confirm('Start a new batch?\n\nThe certificate, the names and the settings will be cleared. Make sure you have certificates.zip first.')) location.assign(location.pathname);
+});
 
 $('font-file').addEventListener('change', async (e) => {
   if (!e.target.files.length) return;

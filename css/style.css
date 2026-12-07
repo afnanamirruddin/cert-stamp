@@ -350,6 +350,10 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
   transition: background-color 150ms var(--ease);
 }
 .button-link:hover { background: var(--accent-tint); }
+button.button-link { font: inherit; font-weight: 650; cursor: pointer; }
+.remove { margin-top: 10px; color: var(--ink-soft); border-color: var(--line-strong); }
+.remove:hover { background: var(--well); color: var(--ink); }
+.done .again { margin: 16px 0 0; padding-top: 16px; border-top: 1px solid var(--ok-line); }
 
 /* --- preview ------------------------------------------------------------- */
 

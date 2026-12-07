@@ -31,6 +31,7 @@
         <span class="drop-hint" id="template-status">The certificate with no name on it yet, saved as a PDF (for example from Canva). Look in your Downloads folder.</span>
       </label>
       <input type="file" id="template" accept="application/pdf,.pdf" class="visually-hidden">
+      <button type="button" class="button-link remove" id="remove-template" hidden>Remove this certificate</button>
     </section>
 
     <section class="step">
@@ -52,6 +53,7 @@
         <textarea id="names-text" rows="8" spellcheck="false" autocorrect="off" autocapitalize="words" autocomplete="off" aria-describedby="typed-status"></textarea>
         <p class="help" id="typed-status">Type a name and press Enter for the next one. Or copy the names from Excel, Google Sheets or a message and paste them here. Only the names are printed; other columns, like IC numbers, are not used.</p>
       </div>
+      <button type="button" class="button-link remove" id="remove-names" hidden>Remove these names</button>
       <p class="peek-title" id="peek-title" hidden>Check these are the right names:</p>
       <ol class="name-peek" id="name-peek" aria-labelledby="peek-title"></ol>
     </section>
@@ -111,6 +113,7 @@
       <p>To find it, open your Downloads folder (on a computer, press Ctrl+J). On a computer,
          right-click certificates.zip, choose <em>Extract All</em>, then open ALL.pdf.
          On a phone, open it in the Files app. If nothing downloaded, use a link above.</p>
+      <p class="again"><button type="button" class="button-link" id="start-over">Make another batch of certificates</button></p>
     </div>
   </form>
 
