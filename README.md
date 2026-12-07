@@ -2,7 +2,8 @@
 
 [![tests](https://github.com/afnanamirruddin/cert-stamp/actions/workflows/tests.yml/badge.svg)](https://github.com/afnanamirruddin/cert-stamp/actions/workflows/tests.yml)
 
-Put every name from a spreadsheet onto a certificate template, and get one PDF per person.
+Put every name from a spreadsheet, or a list you type or paste, onto a certificate
+template, and get one PDF per person.
 
 **Use it:** https://afnanamirruddin.github.io/cert-stamp/
 
@@ -21,11 +22,16 @@ cert-stamp does the copying and typing for you.
    with the name line left empty. Only the first page is used.
 2. **Names:** an Excel (`.xlsx`) or CSV file. The column headed `Name` or
    `Nama` (or `Full Name`, `Nama Penuh` and the like, even under a title row) is
-   used; with no such header, the first column. Blank rows, error cells like
-   `#N/A` and rows hidden by a filter are skipped.
+   used; with no such header, the first column with letters in it (so a `Bil`
+   column of 1, 2, 3 is skipped). Blank rows, error cells like `#N/A` and rows
+   hidden by a filter are skipped.
+
    No Excel file? Choose **I'll type or paste the names** and type one name per
    line, or paste cells copied from Excel, Google Sheets or a message. Pasted
-   columns work the same way: with a `Nama` header, only that column is used.
+   columns are read the same way as a file, so with a `Nama` header only that
+   column is used and IC numbers are left out. List numbers and bullets such as
+   `1.` or `•` at the start of a line are dropped. Only the choice you pick is
+   used; switching keeps the other list for later.
 3. **Place the name:** click or drag on the preview where the name should sit
    (or use the arrow keys). Pick a font, size and colour. The preview always shows
    the widest name, so you can see it fits; longer names shrink to fit the width
@@ -65,9 +71,10 @@ build step. Try it with `samples/template.pdf` and `samples/names.csv`.
 
 | File | Job |
 |---|---|
-| `js/certs.js` | Pure helpers: reading the name column, decoding CSV text, safe file names, shrinking to fit, click position to PDF points |
+| `js/certs.js` | Pure helpers: reading the name column, splitting typed or pasted text into rows, decoding CSV text, safe file names, shrinking to fit, click position to PDF points |
+| `js/sheet.js` | Reads the first sheet of an Excel or CSV file with SheetJS |
 | `js/stamp.js` | Draws each name on a copy of the template with pdf-lib |
-| `js/ui.js` | File inputs, live preview with pdf.js, the zip with JSZip |
+| `js/ui.js` | File inputs, the type-or-paste box, live preview with pdf.js, the zip with JSZip |
 | `vendor/` | pdf-lib 1.17.1, fontkit 1.1.1, pdf.js 4.10.38, SheetJS 0.20.3, JSZip 3.10.1, kept in the repo so the page never depends on a CDN |
 
 ## Tests
