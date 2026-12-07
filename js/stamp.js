@@ -86,11 +86,32 @@ export async function stampCertificates(templateBytes, names, opts, onProgress) 
   return { pages, all: await all.doc.save() };
 }
 
+// The bytes of an uploaded font, opened with fontkit; a friendly error if they aren't one.
+export function checkFontFile(bytes) {
+  let font;
+  try {
+    font = window.fontkit.create(bytes);
+  } catch {
+    font = null;
+  }
+  if (!font?.hasGlyphForCodePoint) throw new Error("That file isn't a font this page can use. Choose a .ttf or .otf file.");
+  return font;
+}
+
+// The name that prints widest in this font (used for the preview).
+export async function widestName(names, font) {
+  const doc = await window.PDFLib.PDFDocument.create();
+  doc.registerFontkit(window.fontkit);
+  const f = typeof font === 'string' ? await doc.embedFont(BUILT_IN[font]) : await doc.embedFont(font);
+  const width = (n) => { try { return f.widthOfTextAtSize(n, 1); } catch { return 0; } };
+  return names.reduce((a, b) => (width(b) > width(a) ? b : a), names[0] ?? '');
+}
+
 // Fail before making anything if any name has a letter the font lacks.
 function checkDrawable(names, font) {
   const fits = typeof font === 'string'
     ? (ch) => winAnsi(ch)
-    : ((f) => (ch) => f.hasGlyphForCodePoint(ch.codePointAt(0)))(window.fontkit.create(font));
+    : ((f) => (ch) => f.hasGlyphForCodePoint(ch.codePointAt(0)))(checkFontFile(font));
   const bad = names.find((n) => ![...n].every(fits));
   if (bad !== undefined) {
     throw new Error(`Can't draw the name "${bad}" with this font. Upload a .ttf font that has these letters.`);

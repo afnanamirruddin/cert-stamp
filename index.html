@@ -29,7 +29,7 @@
       <h2><span class="num">2</span> List of names</h2>
       <label class="drop" for="names">
         <span class="drop-title">Choose the Excel or CSV file</span>
-        <span class="drop-hint" id="names-status">Names are read from the column headed “Name” or “Nama”, or else the first column.</span>
+        <span class="drop-hint" id="names-status">Names are read from the column headed “Name”, “Nama” or “Full Name”, or else the first column.</span>
       </label>
       <input type="file" id="names" accept=".xlsx,.xls,.csv" class="visually-hidden">
       <ol class="name-peek" id="name-peek" aria-label="First names in the list"></ol>
@@ -70,7 +70,7 @@
     <section class="step">
       <button type="submit" id="generate" class="primary" disabled>Make the certificates</button>
       <p class="help" id="generate-help">Choose a template and a list of names first.</p>
-      <progress id="progress" max="1" value="0" hidden></progress>
+      <progress id="progress" max="1" value="0" aria-label="Making certificates" hidden></progress>
     </section>
 
     <p id="message" class="message" role="status" aria-live="polite"></p>
@@ -81,6 +81,7 @@
     <p class="preview-hint" id="preview-hint">The preview shows up here once you choose a template.</p>
     <canvas id="canvas" tabindex="0" hidden
             aria-label="Certificate preview. Click, or use the arrow keys, to move the name."></canvas>
+    <p id="place" class="visually-hidden" aria-live="polite"></p>
   </section>
 </main>
 

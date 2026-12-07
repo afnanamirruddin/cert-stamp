@@ -1,16 +1,26 @@
 // Pure helpers: no browser, no libraries, so they run under node --test too.
 
-const NAME_HEADERS = ['name', 'nama'];
+// A name header: "Name", "Nama", or a phrase starting or ending with one of them,
+// like "Nama Penuh", "Full Name", "Participant Name" (but not "Username").
+const NAME_HEADER = /^(name|nama)( .*)?$|^.* (name|nama)$/;
+const HEADER_ROWS = 5; // look this far down for the header, past a title row or two
+const EXCEL_ERROR = /^#(N\/A|VALUE!|REF!|DIV\/0!|NAME\?|NUM!|NULL!|SPILL!|CALC!)$/;
 
-// rows: the sheet as arrays of cells (first row may be a header).
-// Uses the column headed "name"/"nama"; with no such header, the first column.
+const clean = (cell) => String(cell ?? '').replace(/\s+/g, ' ').trim();
+
+// rows: the sheet as arrays of cells. Uses the column under the first name header in
+// the top rows (rows above it are dropped); with no such header, the whole first column.
 export function readNames(rows) {
-  if (rows.length === 0) return [];
-  const header = rows[0].map((c) => String(c ?? '').trim().toLowerCase());
-  const col = header.findIndex((h) => NAME_HEADERS.includes(h));
-  const body = col === -1 ? rows : rows.slice(1);
-  const at = col === -1 ? 0 : col;
-  return body.map((r) => String(r[at] ?? '').trim()).filter(Boolean);
+  let headerRow = -1;
+  let col = 0;
+  for (let r = 0; r < Math.min(rows.length, HEADER_ROWS) && headerRow === -1; r++) {
+    const c = rows[r].findIndex((cell) => NAME_HEADER.test(clean(cell).toLowerCase()));
+    if (c !== -1) [headerRow, col] = [r, c];
+  }
+  return rows
+    .slice(headerRow + 1)
+    .map((r) => clean(r[col]))
+    .filter((n) => n && !EXCEL_ERROR.test(n));
 }
 
 // CSV bytes to text. Excel saves "CSV UTF-8" (with a byte-order mark) or plain "CSV"

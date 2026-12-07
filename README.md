@@ -20,7 +20,9 @@ cert-stamp does the copying and typing for you.
 1. **Template:** export the certificate from Canva (or anything else) as a PDF,
    with the name line left empty. Only the first page is used.
 2. **Names:** an Excel (`.xlsx`) or CSV file. The column headed `Name` or
-   `Nama` is used; with no such header, the first column. Blank rows are skipped.
+   `Nama` (or `Full Name`, `Nama Penuh` and the like, even under a title row) is
+   used; with no such header, the first column. Blank rows, error cells like
+   `#N/A` and rows hidden by a filter are skipped.
 3. **Place the name:** click on the preview where the name should sit (or use
    the arrow keys). Pick a font, size and colour. The preview always shows the
    longest name, so you can see it fits; longer names shrink to fit the width

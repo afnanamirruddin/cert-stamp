@@ -1,7 +1,8 @@
 // Wires the page: read the files, show a live preview, place the name, build the zip.
 import * as pdfjsLib from '../vendor/pdf.min.mjs';
-import { readNames, safeFileNames, canvasToPdf, decodeCsv } from './certs.js';
-import { stampCertificates, templateSize } from './stamp.js';
+import { readNames, safeFileNames, canvasToPdf } from './certs.js';
+import { stampCertificates, templateSize, checkFontFile, widestName } from './stamp.js';
+import { readSheetRows } from './sheet.js';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.mjs';
 
@@ -62,8 +63,8 @@ function schedulePreview() {
 async function renderPreview() {
   if (!state.template) return;
   const run = ++previewRun;
-  const longest = state.names.reduce((a, b) => (b.length > a.length ? b : a), '') || SAMPLE_NAME;
   try {
+    const longest = state.names.length ? await widestName(state.names, options().font) : SAMPLE_NAME;
     const { pages } = await stampCertificates(state.template, [longest], options());
     const pdf = await pdfjsLib.getDocument({ data: pages[0] }).promise;
     const page = await pdf.getPage(1);
@@ -81,12 +82,19 @@ async function renderPreview() {
     canvas.getContext('2d').drawImage(scratch, 0, 0);
     canvas.hidden = false;
     $('preview-hint').textContent = state.names.length
-      ? `Showing the longest name, “${longest}”. Click where the name should go.`
+      ? `Showing the widest name, “${longest}”. Click where the name should go.`
       : 'Showing a sample name. Click where the name should go.';
     if ($('message').classList.contains('error')) say('');
   } catch (e) {
-    say(e.message, true);
+    if (run === previewRun) say(e.message, true); // an older preview's error must not hide a newer one
   }
+}
+
+// Tell screen reader users where the name now sits, as a share of the page.
+function announcePlace() {
+  const across = Math.round((state.x / state.pageW) * 100);
+  const up = Math.round((state.y / state.pageH) * 100);
+  $('place').textContent = `Name centre moved to ${across}% across, ${up}% up the page`;
 }
 
 $('canvas').addEventListener('click', (e) => {
@@ -95,6 +103,7 @@ $('canvas').addEventListener('click', (e) => {
   const px = ((e.clientX - rect.left) / rect.width) * canvas.width;
   const py = ((e.clientY - rect.top) / rect.height) * canvas.height;
   Object.assign(state, canvasToPdf(px, py, state.scale, state.pageH));
+  announcePlace();
   renderPreview();
 });
 
@@ -106,6 +115,7 @@ $('canvas').addEventListener('keydown', (e) => {
   e.preventDefault();
   state.x += move[0];
   state.y += move[1];
+  announcePlace();
   schedulePreview();
 });
 
@@ -131,11 +141,7 @@ $('names').addEventListener('change', async (e) => {
   if (!e.target.files.length) return;
   try {
     const bytes = await readFile(e.target);
-    const book = /\.csv$/i.test(e.target.files[0].name)
-      ? window.XLSX.read(decodeCsv(bytes), { type: 'string' })
-      : window.XLSX.read(bytes, { type: 'array' });
-    const sheet = book.Sheets[book.SheetNames[0]];
-    state.names = readNames(window.XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false, defval: '' }));
+    state.names = readNames(readSheetRows(bytes, e.target.files[0].name));
     const peek = $('name-peek');
     peek.replaceChildren(...state.names.slice(0, 5).map((n) => Object.assign(document.createElement('li'), { textContent: n })));
     if (state.names.length > 5) peek.append(Object.assign(document.createElement('li'), { textContent: `…and ${state.names.length - 5} more` }));
@@ -151,7 +157,16 @@ $('names').addEventListener('change', async (e) => {
 
 $('font-file').addEventListener('change', async (e) => {
   if (!e.target.files.length) return;
-  state.fontBytes = await readFile(e.target);
+  const bytes = await readFile(e.target);
+  try {
+    checkFontFile(bytes);
+  } catch (err) {
+    e.target.value = ''; // keep the font that was there before
+    say(err.message, true);
+    return;
+  }
+  state.fontBytes = bytes;
+  say('');
   const custom = $('font').querySelector('option[value="custom"]');
   custom.disabled = false;
   custom.textContent = e.target.files[0].name;

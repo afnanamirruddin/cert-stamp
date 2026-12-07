@@ -30,6 +30,22 @@ export const cases = [
   { name: 'readNames uses the first column when there is no name header', fn() {
     eq(readNames([['Ali'], ['Siti']]), ['Ali', 'Siti']);
   } },
+  { name: 'readNames joins a name split over lines in one cell', fn() {
+    eq(readNames([['Name'], ['Ali\nbin   Abu']]), ['Ali bin Abu']);
+  } },
+  { name: 'readNames skips Excel error values like #N/A', fn() {
+    eq(readNames([['Name'], ['#N/A'], ['Siti'], ['#REF!'], ['#VALUE!']]), ['Siti']);
+  } },
+  { name: 'readNames finds the header under a title row', fn() {
+    eq(readNames([['Senarai Peserta'], ['Bil', 'Nama Penuh', 'Kelas'], [1, 'Ali', '5A']]), ['Ali']);
+  } },
+  { name: 'readNames accepts headers like Full Name and Participant Name', fn() {
+    eq(readNames([['No', 'Full Name'], [1, 'Ali']]), ['Ali']);
+    eq(readNames([['No', 'Participant Name'], [1, 'Siti']]), ['Siti']);
+  } },
+  { name: 'readNames does not take Username as the name header', fn() {
+    eq(readNames([['Username', 'Name'], ['ali99', 'Ali']]), ['Ali']);
+  } },
   { name: 'readNames of an empty sheet is empty', fn() {
     eq(readNames([]), []);
   } },
