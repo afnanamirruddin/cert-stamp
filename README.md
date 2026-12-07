@@ -1,0 +1,74 @@
+# cert-stamp
+
+[![tests](https://github.com/afnanamirruddin/cert-stamp/actions/workflows/tests.yml/badge.svg)](https://github.com/afnanamirruddin/cert-stamp/actions/workflows/tests.yml)
+
+Put every name from a spreadsheet onto a certificate template, and get one PDF per person.
+
+**Use it:** https://afnanamirruddin.github.io/cert-stamp/
+
+![cert-stamp with a sample certificate in the preview](docs/screenshot.jpg)
+
+## Why
+
+Event certificates are often made by copying a Canva page once per person,
+typing each name by hand and printing the pages one at a time. With 200
+participants that is an afternoon gone, and a typo or a missed name is easy.
+cert-stamp does the copying and typing for you.
+
+## How to use it
+
+1. **Template:** export the certificate from Canva (or anything else) as a PDF,
+   with the name line left empty. Only the first page is used.
+2. **Names:** an Excel (`.xlsx`) or CSV file. The column headed `Name` or
+   `Nama` is used; with no such header, the first column. Blank rows are skipped.
+3. **Place the name:** click on the preview where the name should sit (or use
+   the arrow keys). Pick a font, size and colour. The preview always shows the
+   longest name, so you can see it fits; longer names shrink to fit the width
+   you set.
+4. **Make the certificates:** you get `certificates.zip` with
+   - `certificates/<Full Name>.pdf` for each person, and
+   - `ALL.pdf`, every certificate in one file, to print in one go.
+
+Two people with the same name both get a file (`Ali bin Abu.pdf`,
+`ALI BIN ABU (2).pdf`). Characters Windows does not allow in file names, like
+the `/` in `A/L`, are left out of the file name but kept on the certificate.
+
+The built-in fonts cover English and Malay letters and accents such as `é`
+and `ë`. For names in other scripts, upload a `.ttf` font that has those
+letters; if a name can't be drawn, cert-stamp names the person and makes
+nothing, so no certificate goes out with a blank.
+
+## Privacy
+
+Everything runs in your browser tab. The template and the names are never
+uploaded anywhere.
+
+## Run it on your own computer
+
+```
+python -m http.server 8000
+```
+
+Then open http://localhost:8000. Any static file server works; there is no
+build step. Try it with `samples/template.pdf` and `samples/names.csv`.
+
+## How it is built
+
+| File | Job |
+|---|---|
+| `js/certs.js` | Pure helpers: reading the name column, decoding CSV text, safe file names, shrinking to fit, click position to PDF points |
+| `js/stamp.js` | Draws each name on a copy of the template with pdf-lib |
+| `js/ui.js` | File inputs, live preview with pdf.js, the zip with JSZip |
+| `vendor/` | pdf-lib 1.17.1, fontkit 1.1.1, pdf.js 4.10.38, SheetJS 0.20.3, JSZip 3.10.1, kept in the repo so the page never depends on a CDN |
+
+## Tests
+
+- In a browser: serve the folder and open `tests.html` (helpers and PDF stamping).
+- On the command line: `npm test` runs the helper tests with Node 20.
+
+The test font `tests/fixtures/GreatVibes-Regular.ttf` is under the SIL Open
+Font License (`tests/fixtures/OFL.txt`).
+
+## Copyright
+
+© Afnan Amirruddin. All rights reserved. Shared for viewing and learning.
