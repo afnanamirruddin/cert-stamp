@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cert-stamp: a certificate for every name</title>
+<meta name="description" content="Put every name from a spreadsheet onto your certificate template. Runs in your browser; nothing is uploaded.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="masthead">
+  <h1>cert-stamp</h1>
+  <p>One certificate template, one list of names, one zip with a PDF for every person.
+     Everything happens in this browser tab. Nothing is uploaded.</p>
+</header>
+
+<main class="layout">
+  <form class="steps" id="form" novalidate>
+    <section class="step">
+      <h2><span class="num">1</span> Certificate template</h2>
+      <label class="drop" for="template">
+        <span class="drop-title">Choose the template PDF</span>
+        <span class="drop-hint" id="template-status">Export it from Canva as PDF. Only the first page is used.</span>
+      </label>
+      <input type="file" id="template" accept="application/pdf,.pdf" class="visually-hidden">
+    </section>
+
+    <section class="step">
+      <h2><span class="num">2</span> List of names</h2>
+      <label class="drop" for="names">
+        <span class="drop-title">Choose the Excel or CSV file</span>
+        <span class="drop-hint" id="names-status">Names are read from the column headed “Name” or “Nama”, or else the first column.</span>
+      </label>
+      <input type="file" id="names" accept=".xlsx,.xls,.csv" class="visually-hidden">
+      <ol class="name-peek" id="name-peek" aria-label="First names in the list"></ol>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">3</span> How the name looks</h2>
+      <div class="field">
+        <label for="font">Font</label>
+        <select id="font">
+          <option value="TimesRomanBold">Times Bold</option>
+          <option value="TimesRomanBoldItalic">Times Bold Italic</option>
+          <option value="HelveticaBold">Helvetica Bold</option>
+          <option value="custom" disabled>Your font (upload below)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="font-file">Use your own font (.ttf or .otf)</label>
+        <input type="file" id="font-file" accept=".ttf,.otf">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="size">Size (pt)</label>
+          <input type="number" id="size" min="8" max="200" step="1" value="36">
+        </div>
+        <div class="field">
+          <label for="color">Colour</label>
+          <input type="color" id="color" value="#1a1a1a">
+        </div>
+      </div>
+      <div class="field">
+        <label for="width">Longest a name may be: <output id="width-out" for="width">70%</output> of the page width</label>
+        <input type="range" id="width" min="20" max="95" step="1" value="70">
+        <p class="help">Longer names shrink to fit.</p>
+      </div>
+    </section>
+
+    <section class="step">
+      <button type="submit" id="generate" class="primary" disabled>Make the certificates</button>
+      <p class="help" id="generate-help">Choose a template and a list of names first.</p>
+      <progress id="progress" max="1" value="0" hidden></progress>
+    </section>
+
+    <p id="message" class="message" role="status" aria-live="polite"></p>
+  </form>
+
+  <section class="preview" aria-labelledby="preview-title">
+    <h2 id="preview-title" class="visually-hidden">Preview</h2>
+    <p class="preview-hint" id="preview-hint">The preview shows up here once you choose a template.</p>
+    <canvas id="canvas" tabindex="0" hidden
+            aria-label="Certificate preview. Click, or use the arrow keys, to move the name."></canvas>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Made by Afnan Amirruddin. <a href="https://github.com/afnanamirruddin/cert-stamp">Source on GitHub</a>.</p>
+</footer>
+
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="vendor/fontkit.umd.min.js"></script>
+<script src="vendor/xlsx.full.min.js"></script>
+<script src="vendor/jszip.min.js"></script>
+<script type="module" src="js/ui.js"></script>
+</body>
+</html>

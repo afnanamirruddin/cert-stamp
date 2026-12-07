@@ -10,8 +10,9 @@ const BUILT_IN = {
 
 // opts: { x, y (centre of the name, PDF points), size, maxWidth, color: [r,g,b] 0-1,
 //         font: one of BUILT_IN's keys, or the bytes of a .ttf/.otf }
+// onProgress(done, total), if given, is called after each name.
 // Returns { pages: one-page PDF bytes per name (same order), all: every page in one PDF }.
-export async function stampCertificates(templateBytes, names, opts) {
+export async function stampCertificates(templateBytes, names, opts, onProgress) {
   const { PDFDocument, rgb } = window.PDFLib;
   let template;
   try {
@@ -45,6 +46,7 @@ export async function stampCertificates(templateBytes, names, opts) {
     await addCertificate(one.doc, one.font, name);
     pages.push(await one.doc.save());
     await addCertificate(all.doc, all.font, name);
+    onProgress?.(pages.length, names.length);
   }
   return { pages, all: await all.doc.save() };
 }

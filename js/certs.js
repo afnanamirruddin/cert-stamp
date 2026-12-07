@@ -13,6 +13,16 @@ export function readNames(rows) {
   return body.map((r) => String(r[at] ?? '').trim()).filter(Boolean);
 }
 
+// CSV bytes to text. Excel saves "CSV UTF-8" (with a byte-order mark) or plain "CSV"
+// in the Windows-1252 code page; try UTF-8 strictly, then fall back.
+export function decodeCsv(bytes) {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes);
+  }
+}
+
 // One file name per name, same order. Repeats (ignoring case, like Windows does) get " (2)", " (3)".
 export function safeFileNames(names) {
   const seen = new Map();

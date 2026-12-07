@@ -1,0 +1,125 @@
+:root {
+  --paper: #f6f3ec;
+  --sheet: #fffdf8;
+  --ink: #22201c;
+  --ink-soft: #5d574d;
+  --rule: #d9d2c3;
+  --seal: #7a2e22;      /* the one accent: a wax-seal red */
+  --seal-dark: #5e2219;
+  --focus: #1f5fa8;
+  --error: #a8322a;
+  --radius: 4px;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.5 var(--sans);
+}
+
+.masthead, .layout, .foot { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+
+.masthead { padding-top: 32px; padding-bottom: 24px; border-bottom: 1px solid var(--rule); }
+.masthead h1 { font: 600 32px/1.2 var(--serif); margin: 0 0 8px; letter-spacing: -0.01em; }
+.masthead p { margin: 0; max-width: 60ch; color: var(--ink-soft); }
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  padding-top: 24px;
+  padding-bottom: 32px;
+}
+@media (min-width: 900px) {
+  .layout { grid-template-columns: 340px 1fr; align-items: start; }
+  .preview { position: sticky; top: 16px; }
+}
+
+.step { padding: 16px 0; border-bottom: 1px solid var(--rule); }
+.step:first-child { padding-top: 0; }
+.step h2 { font: 600 18px/1.3 var(--serif); margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+.num {
+  display: inline-grid; place-items: center;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--seal); color: #fff; font: 600 13px/1 var(--sans);
+}
+
+.drop {
+  display: block;
+  padding: 16px;
+  background: var(--sheet);
+  border: 1px dashed var(--ink-soft);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.drop:hover { border-color: var(--seal); }
+.drop.done { border-style: solid; border-color: var(--rule); }
+.drop-title { display: block; font-weight: 600; }
+.drop-hint { display: block; font-size: 14px; color: var(--ink-soft); margin-top: 4px; }
+input[type="file"]:focus-visible + .name-peek,
+input.visually-hidden:focus-visible { outline: none; }
+.drop:has(+ input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.name-peek { margin: 8px 0 0; padding-left: 24px; font-size: 14px; color: var(--ink-soft); }
+.name-peek:empty { display: none; }
+
+.field { margin: 0 0 12px; }
+.field label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+select, input[type="number"] {
+  width: 100%;
+  font: inherit;
+  padding: 8px;
+  border: 1px solid var(--ink-soft);
+  border-radius: var(--radius);
+  background: var(--sheet);
+  color: var(--ink);
+}
+input[type="color"] { width: 100%; height: 42px; padding: 2px; border: 1px solid var(--ink-soft); border-radius: var(--radius); background: var(--sheet); }
+input[type="range"] { width: 100%; accent-color: var(--seal); }
+input[type="file"] { font-size: 14px; max-width: 100%; }
+.help { margin: 4px 0 0; font-size: 14px; color: var(--ink-soft); }
+
+button.primary {
+  width: 100%;
+  padding: 12px 16px;
+  font: 600 16px/1.2 var(--sans);
+  color: #fff;
+  background: var(--seal);
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+button.primary:hover:not(:disabled) { background: var(--seal-dark); }
+button.primary:disabled { background: #b9b1a3; cursor: not-allowed; }
+progress { width: 100%; margin-top: 12px; accent-color: var(--seal); }
+
+.message { margin: 16px 0 0; font-weight: 600; }
+.message:empty { display: none; }
+.message.error { color: var(--error); }
+
+.preview {
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 16px;
+  min-height: 240px;
+}
+.preview-hint { margin: 0 0 12px; color: var(--ink-soft); font-size: 14px; }
+canvas { display: block; width: 100%; height: auto; cursor: crosshair; box-shadow: 0 1px 3px rgb(0 0 0 / 0.15); }
+
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.foot { padding-bottom: 32px; font-size: 14px; color: var(--ink-soft); }
+.foot a { color: var(--seal); }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}

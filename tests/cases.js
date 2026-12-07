@@ -1,7 +1,7 @@
 // Test cases shared by tests/certs.test.js (node --test) and tests.html (browser).
 // Plain functions that throw on failure, so they run in both places without a library.
 
-import { readNames, safeFileNames, fitSize, textOrigin, canvasToPdf } from '../js/certs.js';
+import { readNames, safeFileNames, fitSize, textOrigin, canvasToPdf, decodeCsv } from '../js/certs.js';
 
 export function eq(actual, expected, what = '') {
   const a = JSON.stringify(actual);
@@ -14,6 +14,12 @@ function approx(actual, expected, what = '') {
 }
 
 export const cases = [
+  { name: 'decodeCsv reads UTF-8 and drops the byte-order mark', fn() {
+    eq(decodeCsv(new Uint8Array([0xef, 0xbb, 0xbf, 0x5a, 0x6f, 0xc3, 0xab])), 'Zoë');
+  } },
+  { name: 'decodeCsv falls back to Windows-1252 (old Excel "CSV")', fn() {
+    eq(decodeCsv(new Uint8Array([0x5a, 0x6f, 0xeb])), 'Zoë');
+  } },
   { name: 'readNames picks the Name column, skips blanks, keeps numbers as text', fn() {
     eq(readNames([['No', 'Name', 'Dept'], [1, '  Ali bin Abu ', 'IT'], [2, '', ''], [3, 'Siti', ''], [4, 1234, '']]),
       ['Ali bin Abu', 'Siti', '1234']);

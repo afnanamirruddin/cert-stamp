@@ -1,0 +1,44 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 417 >>
+stream
+0.48 0.18 0.13 RG 6 w 24 24 794 547 re S
+1 w 36 36 770 523 re S
+0.13 0.13 0.11 rg
+BT /F1 40 Tf 192 450 Td (Certificate of Participation) Tj ET
+BT /F2 16 Tf 359 380 Td (This is presented to) Tj ET
+0.6 0.55 0.48 RG 0.8 w 171 270 m 671 270 l S
+BT /F2 16 Tf 249 220 Td (for taking part in Python Coding Day, 14 March 2026) Tj ET
+BT /F2 12 Tf 120 110 Td (Programme Coordinator) Tj ET
+0.6 0.55 0.48 RG 100 130 m 300 130 l S
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000000719 00000 n 
+0000000790 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+862
+%%EOF

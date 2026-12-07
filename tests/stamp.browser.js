@@ -42,6 +42,11 @@ export const cases = [
     const out = await stampCertificates(await template(), ['Zoë'], { ...opts, font });
     eq(await pageCount(out.pages[0]), 1);
   } },
+  { name: 'stamp reports progress after each name', async fn() {
+    const seen = [];
+    await stampCertificates(await template(), ['Ali', 'Siti'], opts, (done, total) => seen.push([done, total]));
+    eq(seen, [[1, 2], [2, 2]]);
+  } },
   { name: 'stamp explains a template that is not a PDF', async fn() {
     let message = 'no error';
     try {
