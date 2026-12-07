@@ -23,9 +23,9 @@ cert-stamp does the copying and typing for you.
    `Nama` (or `Full Name`, `Nama Penuh` and the like, even under a title row) is
    used; with no such header, the first column. Blank rows, error cells like
    `#N/A` and rows hidden by a filter are skipped.
-3. **Place the name:** click on the preview where the name should sit (or use
-   the arrow keys). Pick a font, size and colour. The preview always shows the
-   longest name, so you can see it fits; longer names shrink to fit the width
+3. **Place the name:** click or drag on the preview where the name should sit
+   (or use the arrow keys). Pick a font, size and colour. The preview always shows
+   the widest name, so you can see it fits; longer names shrink to fit the width
    you set.
 4. **Make the certificates:** you get `certificates.zip` with
    - `certificates/<Full Name>.pdf` for each person, and
