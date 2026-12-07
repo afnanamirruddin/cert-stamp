@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cert-stamp tests</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; color: #22201c; background: #f6f3ec; margin: 0 auto; padding: 24px 16px; max-width: 760px; }
+  h1 { font-size: 24px; font-weight: 500; margin: 0 0 8px; }
+  #summary { font-weight: 500; margin: 0 0 16px; }
+  li { margin: 4px 0; }
+  .fail { color: #a8322a; }
+</style>
+</head>
+<body>
+<h1>cert-stamp tests</h1>
+<p id="summary" role="status">Running…</p>
+<ol id="list"></ol>
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="vendor/fontkit.umd.min.js"></script>
+<script type="module">
+  const list = document.getElementById('list');
+  const all = [];
+  for (const file of ['./tests/cases.js', './tests/stamp.browser.js']) {
+    try {
+      all.push(...(await import(file)).cases);
+    } catch (e) {
+      all.push({ name: `load ${file}`, fn() { throw e; } });
+    }
+  }
+  let passed = 0;
+  for (const c of all) {
+    const li = document.createElement('li');
+    try {
+      await c.fn();
+      passed++;
+      li.textContent = `pass: ${c.name}`;
+    } catch (e) {
+      li.className = 'fail';
+      li.textContent = `FAIL: ${c.name}: ${e.message}`;
+    }
+    list.append(li);
+  }
+  document.getElementById('summary').textContent = `${passed} of ${all.length} passed`;
+  document.title = `${passed}/${all.length} passed`;
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "cert-stamp",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/certs.test.js"
+  }
+}
