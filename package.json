@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/certs.test.js"
+    "test": "node --test tests/certs.test.js",
+    "test:browser": "node tests/browser.js"
   }
 }

@@ -1,8 +1,9 @@
 // Pure helpers: no browser, no libraries, so they run under node --test too.
 
-// A name header: "Name", "Nama", or a phrase starting or ending with one of them,
-// like "Nama Penuh", "Full Name", "Participant Name" (but not "Username").
-const NAME_HEADER = /^(name|nama)( .*)?$|^.* (name|nama)$/;
+// Name headers, best first: the usual ones, then any phrase starting or ending with
+// Name/Nama, like "Participant Name" (but not "Username"). A loose match only counts
+// when no usual header is found, so a title like "Senarai Nama" can't beat "Nama Penuh".
+const NAME_HEADERS = [/^(full name|name|nama|nama penuh)$/, /^(name|nama)( .*)?$|^.* (name|nama)$/];
 const HEADER_ROWS = 5; // look this far down for the header, past a title row or two
 const EXCEL_ERROR = /^#(N\/A|VALUE!|REF!|DIV\/0!|NAME\?|NUM!|NULL!|SPILL!|CALC!)$/;
 
@@ -13,9 +14,11 @@ const clean = (cell) => String(cell ?? '').replace(/\s+/g, ' ').trim();
 export function readNames(rows) {
   let headerRow = -1;
   let col = 0;
-  for (let r = 0; r < Math.min(rows.length, HEADER_ROWS) && headerRow === -1; r++) {
-    const c = rows[r].findIndex((cell) => NAME_HEADER.test(clean(cell).toLowerCase()));
-    if (c !== -1) [headerRow, col] = [r, c];
+  for (const header of NAME_HEADERS) {
+    for (let r = 0; r < Math.min(rows.length, HEADER_ROWS) && headerRow === -1; r++) {
+      const c = rows[r].findIndex((cell) => header.test(clean(cell).toLowerCase()));
+      if (c !== -1) [headerRow, col] = [r, c];
+    }
   }
   return rows
     .slice(headerRow + 1)

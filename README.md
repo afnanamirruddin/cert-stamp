@@ -66,7 +66,9 @@ build step. Try it with `samples/template.pdf` and `samples/names.csv`.
 ## Tests
 
 - In a browser: serve the folder and open `tests.html` (helpers and PDF stamping).
-- On the command line: `npm test` runs the helper tests with Node 20.
+- On the command line: `npm test` runs the helper tests with Node 20, and
+  `npm run test:browser` runs all of `tests.html` in headless Chrome (set `CHROME`
+  to the browser's path if it isn't `google-chrome`). CI runs both.
 
 The test font `tests/fixtures/GreatVibes-Regular.ttf` is under the SIL Open
 Font License (`tests/fixtures/OFL.txt`).

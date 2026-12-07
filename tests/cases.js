@@ -39,6 +39,9 @@ export const cases = [
   { name: 'readNames finds the header under a title row', fn() {
     eq(readNames([['Senarai Peserta'], ['Bil', 'Nama Penuh', 'Kelas'], [1, 'Ali', '5A']]), ['Ali']);
   } },
+  { name: 'readNames skips a title like "Senarai Nama" above the real header', fn() {
+    eq(readNames([['Senarai Nama'], [], ['Bil', 'Nama Penuh'], ['1', 'Ali'], ['2', 'Siti']]), ['Ali', 'Siti']);
+  } },
   { name: 'readNames accepts headers like Full Name and Participant Name', fn() {
     eq(readNames([['No', 'Full Name'], [1, 'Ali']]), ['Ali']);
     eq(readNames([['No', 'Participant Name'], [1, 'Siti']]), ['Siti']);

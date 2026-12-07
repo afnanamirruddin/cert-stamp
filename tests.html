@@ -44,6 +44,8 @@
   }
   document.getElementById('summary').textContent = `${passed} of ${all.length} passed`;
   document.title = `${passed}/${all.length} passed`;
+  // For tests/browser.js (CI): send the result back to the server that served this page.
+  fetch('result', { method: 'POST', body: [`${passed} of ${all.length} passed`, ...[...list.querySelectorAll('.fail')].map((li) => li.textContent)].join('\n') }).catch(() => {});
 </script>
 </body>
 </html>
